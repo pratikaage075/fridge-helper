@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What Can I Cook With This? — Fridge Helper</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF7F2',
+            sand: '#F2ECE1',
+            terracotta: {
+              DEFAULT: '#C85A32',
+              dark: '#A84622',
+              light: '#F9EAE4',
+            },
+            sage: {
+              DEFAULT: '#4D7C5B',
+              light: '#E7F1EA',
+            },
+            ink: '#231F1E',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #231F1E;
+    }
+    .recipe-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .recipe-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(35, 31, 30, 0.08);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-stone-200/80 bg-cream/90 backdrop-blur-sm sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl" aria-hidden="true">🍳</span>
+        <div>
+          <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-ink leading-none">
+            Fridge Helper
+          </h1>
+          <p class="text-xs text-stone-500 mt-0.5">Turn random leftovers into real meals</p>
+        </div>
+      </div>
+      <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full bg-sage-light text-sage">
+        <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+        Assumes salt, oil & water on hand
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- Input Card -->
+    <section class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 sm:p-7">
+      <label for="ingredients-input" class="block font-serif text-lg sm:text-xl font-semibold text-ink mb-1.5">
+        What’s sitting in your fridge or pantry right now?
+      </label>
+      <p class="text-sm text-stone-500 mb-4">
+        List whatever you have—quantities help, messy notes are fine.
+      </p>
+
+      <textarea
+        id="ingredients-input"
+        rows="3"
+        placeholder="e.g., 2 eggs, half an onion, leftover rice, soy sauce, 1 tomato..."
+        class="w-full rounded-xl border border-stone-300 bg-cream/40 px-4 py-3 text-base text-ink placeholder:text-stone-400 focus:border-terracotta focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/20 transition"
+      ></textarea>
+
+      <!-- Quick Sample Combos -->
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-stone-500">Try a combo:</span>
+        <button type="button" data-combo="2 eggs, half an onion, leftover rice, soy sauce" class="combo-btn text-xs bg-sand hover:bg-stone-200/80 text-stone-700 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          🥚 Eggs, onion, rice & soy sauce
+        </button>
+        <button type="button" data-combo="2 potatoes, 1 tomato, paneer, turmeric, chili powder, cumin" class="combo-btn text-xs bg-sand hover:bg-stone-200/80 text-stone-700 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          🥔 Potatoes, tomato & paneer
+        </button>
+        <button type="button" data-combo="bread slices, cheese, 1 capsicum, butter, garlic" class="combo-btn text-xs bg-sand hover:bg-stone-200/80 text-stone-700 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          🧀 Bread, cheese & capsicum
+        </button>
+        <button type="button" data-combo="1 can chickpeas, half a lemon, garlic, olive oil, cucumber" class="combo-btn text-xs bg-sand hover:bg-stone-200/80 text-stone-700 px-2.5 py-1 rounded-lg transition cursor-pointer">
+          🍋 Chickpeas, lemon & cucumber
+        </button>
+      </div>
+
+      <!-- Optional Filters -->
+      <div class="mt-5 pt-4 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="time-filter" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1">
+            Max Cooking Time
+          </label>
+          <select id="time-filter" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-ink focus:border-terracotta focus:outline-none">
+            <option value="any">Any time (Quick & realistic)</option>
+            <option value="15 minutes">Under 15 minutes</option>
+            <option value="30 minutes">Under 30 minutes</option>
+          </select>
+        </div>
+        <div>
+          <label for="equipment-filter" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1">
+            Kitchen Setup
+          </label>
+          <select id="equipment-filter" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-ink focus:border-terracotta focus:outline-none">
+            <option value="standard stovetop/pan">Standard Stovetop / Pan</option>
+            <option value="single induction cooktop and one pan/pot">Single Induction + One Pan/Pot</option>
+            <option value="microwave only">Microwave Only</option>
+            <option value="no-cook">No-Cook / Cold Assembly</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="mt-6 flex items-center justify-between gap-4">
+        <button
+          id="clear-btn"
+          type="button"
+          class="text-sm font-medium text-stone-500 hover:text-ink transition cursor-pointer"
+        >
+          Clear
+        </button>
+        <button
+          id="generate-btn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-terracotta hover:bg-terracotta-dark active:scale-[0.99] text-white font-semibold px-6 py-3 text-sm sm:text-base shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span>Find 3 Recipes</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Error Banner -->
+    <div id="error-box" class="hidden mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm text-red-800 flex items-start gap-2.5">
+      <span class="text-base leading-none mt-0.5">⚠️</span>
+      <div>
+        <p class="font-semibold">Couldn't whip up recipes right now</p>
+        <p id="error-message" class="mt-0.5 text-red-700"></p>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <section id="loading-section" class="hidden mt-8 space-y-4">
+      <div class="flex items-center gap-2 text-sm font-medium text-stone-600">
+        <svg class="animate-spin h-4 w-4 text-terracotta" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        <span>Checking your pantry and building practical recipes...</span>
+      </div>
+      <div class="grid grid-cols-1 gap-5">
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 animate-pulse space-y-3">
+          <div class="h-5 bg-stone-200 rounded w-1/3"></div>
+          <div class="h-3 bg-stone-100 rounded w-2/3"></div>
+          <div class="h-20 bg-stone-100 rounded w-full mt-4"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 animate-pulse space-y-3">
+          <div class="h-5 bg-stone-200 rounded w-2/5"></div>
+          <div class="h-3 bg-stone-100 rounded w-1/2"></div>
+          <div class="h-20 bg-stone-100 rounded w-full mt-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-section" class="hidden mt-8">
+      <div class="flex items-baseline justify-between mb-4">
+        <h2 class="font-serif text-xl sm:text-2xl font-bold text-ink">
+          Here’s what you can make
+        </h2>
+        <span id="results-subtitle" class="text-xs text-stone-500"></span>
+      </div>
+      <div id="recipes-container" class="space-y-6"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-stone-200/70 py-5 text-center text-xs text-stone-400">
+    Fridge Helper • Strictly uses your listed ingredients + salt, oil & water
+  </footer>
+
+  <script>
+    const ingredientsInput = document.getElementById('ingredients-input');
+    const timeFilter = document.getElementById('time-filter');
+    const equipmentFilter = document.getElementById('equipment-filter');
+    const generateBtn = document.getElementById('generate-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const errorBox = document.getElementById('error-box');
+    const errorMessage = document.getElementById('error-message');
+    const loadingSection = document.getElementById('loading-section');
+    const resultsSection = document.getElementById('results-section');
+    const resultsSubtitle = document.getElementById('results-subtitle');
+    const recipesContainer = document.getElementById('recipes-container');
+
+    document.querySelectorAll('.combo-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ingredientsInput.value = btn.dataset.combo;
+        ingredientsInput.focus();
+      });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      ingredientsInput.value = '';
+      resultsSection.classList.add('hidden');
+      errorBox.classList.add('hidden');
+      ingredientsInput.focus();
+    });
+
+    ingredientsInput.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        generateRecipes();
+      }
+    });
+
+    generateBtn.addEventListener('click', generateRecipes);
+
+    async function callWorkerProxy(payload) {
+      const response = await fetch('/api/recipes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.error?.message || `Server Error ${response.status}`);
+      }
+      return data;
+    }
+
+    async function generateRecipes() {
+      const rawIngredients = ingredientsInput.value.trim();
+      if (!rawIngredients) {
+        showError('Type at least one or two ingredients you have on hand first.');
+        ingredientsInput.focus();
+        return;
+      }
+
+      errorBox.classList.add('hidden');
+      resultsSection.classList.add('hidden');
+      loadingSection.classList.remove('hidden');
+      generateBtn.disabled = true;
+
+      const maxTime = timeFilter.value;
+      const equipment = equipmentFilter.value;
+
+      const systemPrompt = `You are a practical, resourceful home cook helping someone make real, tasty meals from whatever is already in their kitchen.
+STRICT RULES:
+1. Every recipe MUST be primarily made using ONLY the user's listed ingredients plus basic pantry staples (salt, cooking oil/butter, water, black pepper).
+2. Do NOT sneak unlisted core ingredients (like heavy cream, wine, fresh herbs, or extra meats/veggies) into the main "ingredients_used" list.
+3. If an unlisted ingredient would make the dish noticeably better, put it ONLY in "optional_extras" so the user knows they can still cook the dish without it.
+4. Keep instructions clear, realistic, and beginner-friendly with actual cooking cues (heat level, visual doneness).
+5. Return 2 to 3 distinct, practical recipes.`;
+
+      const userPrompt = `Ingredients I have: ${rawIngredients}
+Max cooking time preference: ${maxTime}
+Kitchen setup: ${equipment}
+
+Suggest 3 realistic recipes I can cook right now.`;
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: userPrompt }]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              recipes: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    title: { type: 'STRING' },
+                    tagline: { type: 'STRING' },
+                    cook_time: { type: 'STRING' },
+                    difficulty: { type: 'STRING' },
+                    ingredients_used: {
+                      type: 'ARRAY',
+                      items: { type: 'STRING' }
+                    },
+                    optional_extras: {
+                      type: 'ARRAY',
+                      items: { type: 'STRING' }
+                    },
+                    steps: {
+                      type: 'ARRAY',
+                      items: { type: 'STRING' }
+                    }
+                  },
+                  required: ['title', 'tagline', 'cook_time', 'difficulty', 'ingredients_used', 'optional_extras', 'steps']
+                }
+              }
+            },
+            required: ['recipes']
+          }
+        }
+      };
+
+      try {
+        const result = await callWorkerProxy(payload);
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Received an empty response from the server.');
+
+        const parsed = JSON.parse(text);
+        if (!parsed.recipes || !parsed.recipes.length) {
+          throw new Error('Could not build recipes from those items. Try adding one more ingredient.');
+        }
+
+        renderRecipes(parsed.recipes);
+      } catch (err) {
+        showError(err.message || 'Something went wrong while generating recipes.');
+      } finally {
+        loadingSection.classList.add('hidden');
+        generateBtn.disabled = false;
+      }
+    }
+
+    function showError(msg) {
+      errorMessage.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+
+    function renderRecipes(recipes) {
+      recipesContainer.innerHTML = '';
+      resultsSubtitle.textContent = `${recipes.length} practical ideas`;
+
+      recipes.forEach((recipe, index) => {
+        const card = document.createElement('article');
+        card.className = 'recipe-card bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden';
+
+        const usedHtml = (recipe.ingredients_used || [])
+          .map(item => `<li class="flex items-start gap-2 text-sm text-stone-700"><span class="text-sage font-bold">✓</span><span>${escapeHtml(item)}</span></li>`)
+          .join('');
+
+        const extrasHtml = (recipe.optional_extras && recipe.optional_extras.length > 0)
+          ? `<div class="mt-4 pt-3 border-t border-dashed border-stone-200">
+               <p class="text-xs font-semibold uppercase tracking-wider text-amber-700 mb-1.5">Optional Extras (If You Have Them)</p>
+               <div class="flex flex-wrap gap-1.5">
+                 ${recipe.optional_extras.map(ex => `<span class="text-xs bg-amber-50 text-amber-900 border border-amber-200/80 px-2.5 py-0.5 rounded-full">+ ${escapeHtml(ex)}</span>`).join('')}
+               </div>
+             </div>`
+          : '';
+
+        const stepsHtml = (recipe.steps || [])
+          .map((step, i) => `
+            <li class="flex items-start gap-3 text-sm sm:text-[15px] text-stone-700 leading-relaxed">
+              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-terracotta-light text-terracotta font-bold text-xs flex items-center justify-center mt-0.5">${i + 1}</span>
+              <span>${escapeHtml(step)}</span>
+            </li>`)
+          .join('');
+
+        card.innerHTML = `
+          <div class="p-5 sm:p-7">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 text-xs font-semibold text-terracotta uppercase tracking-wider mb-1">
+                  <span>Option ${index + 1}</span>
+                  <span>•</span>
+                  <span>⏱ ${escapeHtml(recipe.cook_time)}</span>
+                  <span>•</span>
+                  <span>${escapeHtml(recipe.difficulty)}</span>
+                </div>
+                <h3 class="font-serif text-xl sm:text-2xl font-bold text-ink">${escapeHtml(recipe.title)}</h3>
+                <p class="text-sm text-stone-500 mt-1">${escapeHtml(recipe.tagline)}</p>
+              </div>
+              <button type="button" class="copy-recipe-btn text-xs font-medium text-stone-600 hover:text-ink bg-sand hover:bg-stone-200/80 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                Copy Recipe
+              </button>
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-6">
+              <div class="md:col-span-5 bg-cream/70 rounded-xl p-4 border border-stone-200/60">
+                <p class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2.5">What You'll Use</p>
+                <ul class="space-y-1.5">${usedHtml}</ul>
+                ${extrasHtml}
+              </div>
+
+              <div class="md:col-span-7">
+                <p class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2.5">Step-by-Step</p>
+                <ol class="space-y-3">${stepsHtml}</ol>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const copyBtn = card.querySelector('.copy-recipe-btn');
+        copyBtn.addEventListener('click', () => {
+          const plainText = [
+            `${recipe.title} (${recipe.cook_time})`,
+            recipe.tagline,
+            '',
+            'Ingredients:',
+            ...(recipe.ingredients_used || []).map(i => `- ${i}`),
+            ...(recipe.optional_extras?.length ? ['', 'Optional Extras:', ...recipe.optional_extras.map(e => `+ ${e}`)] : []),
+            '',
+            'Steps:',
+            ...(recipe.steps || []).map((s, idx) => `${idx + 1}. ${s}`)
+          ].join('\n');
+
+          navigator.clipboard.writeText(plainText).then(() => {
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy Recipe'; }, 1800);
+          });
+        });
+
+        recipesContainer.appendChild(card);
+      });
+
+      resultsSection.classList.remove('hidden');
+      resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
