@@ -1,16 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>What Can I Cook With This? — Fridge Helper</title>
+
+  <!-- Primary SEO Meta Tags -->
+  <title>Fridge Helper — What Can I Cook With Ingredients I Have?</title>
+  <meta name="description" content="Enter leftover ingredients sitting in your fridge or pantry and instantly get 3 realistic, step-by-step recipes tailored for High Protein, Low Carb, Office Tiffin, or Kid-Friendly meals." />
+  <meta name="keywords" content="what can I cook with ingredients I have, leftover ingredient recipe generator, fridge recipe finder, high protein meal ideas, office tiffin recipes, AI recipe generator" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://fridge-helper.randomtool.online/" />
+
+  <!-- Open Graph / Social Sharing Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Fridge Helper — Turn Leftover Ingredients Into Real Meals" />
+  <meta property="og:description" content="Type whatever is in your fridge and get 3 practical recipes with calorie/protein estimates and zero hidden grocery items." />
+  <meta property="og:url" content="https://fridge-helper.randomtool.online/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Fridge Helper — What Can I Cook With This?" />
+  <meta name="twitter:description" content="Instant recipes from your leftover ingredients, tailored to your nutrition goals and kitchen setup." />
+
+  <!-- Structured Data (JSON-LD for Google Rich Results) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Fridge Helper",
+    "url": "https://fridge-helper.randomtool.online/",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "All",
+    "description": "An AI-powered kitchen helper that turns leftover ingredients into step-by-step recipes tailored by nutrition goals, cooking time, and kitchen equipment.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Prevent flash of wrong theme before page renders -->
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('fridge-helper-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -20,6 +69,8 @@
           colors: {
             canvas: '#FFFDF9',
             butter: '#FEF7E6',
+            night: '#141210',
+            nightcard: '#1E1B18',
             tomato: {
               DEFAULT: '#E04F26',
               dark: '#C23D18',
@@ -47,9 +98,17 @@
         radial-gradient(at 0% 0%, rgba(254, 243, 199, 0.55) 0px, transparent 45%),
         radial-gradient(at 100% 10%, rgba(255, 240, 235, 0.55) 0px, transparent 45%);
       color: #1E1916;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* Subtle floating steam animation for header icon */
+    html.dark body {
+      background-color: #141210;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(224, 79, 38, 0.09) 0px, transparent 45%),
+        radial-gradient(at 100% 10%, rgba(245, 158, 11, 0.07) 0px, transparent 45%);
+      color: #F5F2EB;
+    }
+
     @keyframes steamFloat {
       0%, 100% { transform: translateY(0px) scale(1); opacity: 0.7; }
       50% { transform: translateY(-4px) scale(1.08); opacity: 1; }
@@ -61,16 +120,9 @@
       animation: steamFloat 2.8s ease-in-out 1.2s infinite;
     }
 
-    /* Staggered card entrance */
     @keyframes cardReveal {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .animate-card {
       opacity: 0;
@@ -82,14 +134,13 @@
     }
     .recipe-card:hover {
       transform: translateY(-3px);
-      border-color: rgba(224, 79, 38, 0.35);
-      box-shadow: 0 16px 32px -12px rgba(224, 79, 38, 0.14);
+      border-color: rgba(224, 79, 38, 0.45);
+      box-shadow: 0 16px 32px -12px rgba(224, 79, 38, 0.16);
     }
 
-    /* Interactive step checkoff */
     .step-item.done .step-text {
       text-decoration: line-through;
-      color: #A8A29E;
+      opacity: 0.5;
     }
     .step-item.done .step-badge {
       background-color: #16794C;
@@ -100,26 +151,43 @@
 <body class="font-sans antialiased min-h-screen flex flex-col">
 
   <!-- Header -->
-  <header class="border-b border-amber-200/70 bg-canvas/85 backdrop-blur-md sticky top-0 z-20">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-200/80 flex items-center justify-center shadow-xs">
+  <header class="border-b border-amber-200/70 dark:border-stone-800 bg-canvas/85 dark:bg-night/85 backdrop-blur-md sticky top-0 z-20 transition-colors">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-950/80 dark:to-orange-950/80 border border-amber-200/80 dark:border-amber-800/50 flex items-center justify-center shadow-xs">
           <span class="text-2xl select-none" aria-hidden="true">🍳</span>
           <span class="steam-wisp absolute -top-1.5 left-2.5 text-[10px] text-amber-500/80 select-none">~</span>
           <span class="steam-wisp-delay absolute -top-2 right-2.5 text-[10px] text-orange-400/80 select-none">~</span>
         </div>
         <div>
-          <h1 class="font-serif text-xl sm:text-2xl font-extrabold tracking-tight text-espresso leading-none">
+          <h1 class="font-serif text-xl sm:text-2xl font-extrabold tracking-tight text-espresso dark:text-stone-100 leading-none">
             Fridge Helper
           </h1>
-          <p class="text-xs text-stone-500 mt-0.5">Fresh meal ideas from whatever’s on your shelf</p>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Fresh meal ideas from whatever’s on your shelf</p>
         </div>
-      </div>
+      </a>
 
-      <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-basil-light text-basil border border-emerald-200/70">
-        <span class="w-1.5 h-1.5 rounded-full bg-basil animate-pulse"></span>
-        Pantry basics included (salt, oil, water)
-      </span>
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a href="#about" class="text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-tomato dark:hover:text-orange-400 px-2 py-1 transition">
+          About
+        </a>
+
+        <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-basil-light dark:bg-emerald-950/60 text-basil dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/50">
+          <span class="w-1.5 h-1.5 rounded-full bg-basil dark:bg-emerald-400 animate-pulse"></span>
+          Salt, oil & water assumed
+        </span>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle dark or light mode"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200/80 dark:border-stone-700 bg-butter/80 dark:bg-stone-800 hover:bg-amber-100 dark:hover:bg-stone-700 px-3 py-2 text-xs font-semibold text-espresso dark:text-stone-200 transition active:scale-95 cursor-pointer"
+        >
+          <span id="theme-icon" class="text-sm leading-none">🌙</span>
+          <span id="theme-label" class="hidden sm:inline">Dark</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -127,16 +195,16 @@
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10">
 
     <!-- Input Card -->
-    <section class="bg-white rounded-3xl border border-amber-200/80 shadow-[0_10px_30px_-15px_rgba(217,119,6,0.18)] p-5 sm:p-8">
+    <section class="bg-white dark:bg-nightcard rounded-3xl border border-amber-200/80 dark:border-stone-800 shadow-[0_10px_30px_-15px_rgba(217,119,6,0.18)] dark:shadow-none p-5 sm:p-8 transition-colors">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-        <label for="ingredients-input" class="font-serif text-xl sm:text-2xl font-bold text-espresso">
+        <label for="ingredients-input" class="font-serif text-xl sm:text-2xl font-bold text-espresso dark:text-stone-100">
           What’s in your fridge or pantry?
         </label>
-        <span class="text-xs font-medium text-amber-800 bg-saffron-light px-2.5 py-0.5 rounded-full">
+        <span class="text-xs font-medium text-amber-800 dark:text-amber-300 bg-saffron-light dark:bg-amber-950/70 border border-amber-200/60 dark:border-amber-800/40 px-2.5 py-0.5 rounded-full">
           Tip: Press Ctrl + Enter to cook
         </span>
       </div>
-      <p class="text-sm text-stone-500 mb-4">
+      <p class="text-sm text-stone-500 dark:text-stone-400 mb-4">
         Toss in leftover veggies, grains, dairy, or sauces—quantities help, messy notes are fine.
       </p>
 
@@ -145,35 +213,35 @@
           id="ingredients-input"
           rows="3"
           placeholder="e.g., 2 eggs, half an onion, leftover rice, soy sauce, 1 tomato..."
-          class="w-full rounded-2xl border-2 border-stone-200 bg-butter/40 px-4 py-3.5 text-base text-espresso placeholder:text-stone-400 focus:border-tomato focus:bg-white focus:outline-none focus:ring-4 focus:ring-tomato/10 transition"
+          class="w-full rounded-2xl border-2 border-stone-200 dark:border-stone-700 bg-butter/40 dark:bg-stone-900/80 px-4 py-3.5 text-base text-espresso dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-tomato dark:focus:border-orange-500 focus:bg-white dark:focus:bg-stone-900 focus:outline-none focus:ring-4 focus:ring-tomato/10 transition"
         ></textarea>
       </div>
 
       <!-- Quick Sample Combos -->
       <div class="mt-3.5 flex flex-wrap items-center gap-2">
-        <span class="text-xs font-semibold text-stone-500">Quick Combos:</span>
-        <button type="button" data-combo="2 eggs, half an onion, leftover rice, soy sauce" class="combo-btn text-xs font-medium bg-butter hover:bg-amber-100 border border-amber-200/80 text-stone-800 px-3 py-1.5 rounded-full transition active:scale-95 cursor-pointer">
+        <span class="text-xs font-semibold text-stone-500 dark:text-stone-400">Quick Combos:</span>
+        <button type="button" data-combo="2 eggs, half an onion, leftover rice, soy sauce" class="combo-btn text-xs font-medium bg-butter dark:bg-stone-800 hover:bg-amber-100 dark:hover:bg-stone-700 border border-amber-200/80 dark:border-stone-700 text-stone-800 dark:text-stone-200 px-3 py-1.5 rounded-full transition active:scale-95 cursor-pointer">
           🥚 Eggs, onion, rice & soy sauce
         </button>
-        <button type="button" data-combo="2 potatoes, 1 tomato, paneer, turmeric, chili powder, cumin" class="combo-btn text-xs font-medium bg-butter hover:bg-amber-100 border border-amber-200/80 text-stone-800 px-3 py-1.5 rounded-full transition active:scale-95 cursor-pointer">
+        <button type="button" data-combo="2 potatoes, 1 tomato, paneer, turmeric, chili powder, cumin" class="combo-btn text-xs font-medium bg-butter dark:bg-stone-800 hover:bg-amber-100 dark:hover:bg-stone-700 border border-amber-200/80 dark:border-stone-700 text-stone-800 dark:text-stone-200 px-3 py-1.5 rounded-full transition active:scale-95 cursor-pointer">
           🥔 Potatoes, tomato & paneer
         </button>
-        <button type="button" data-combo="bread slices, cheese, 1 capsicum, butter, garlic" class="combo-btn text-xs font-medium bg-butter hover:bg-amber-100 border border-amber-200/80 text-stone-800 px-3 py-1.5 rounded-full transition active:scale-95 cursor-pointer">
+        <button type="button" data-combo="bread slices, cheese, 1 capsicum, butter, garlic" class="combo-btn text-xs font-medium bg-butter dark:bg-stone-800 hover:bg-amber-100 dark:hover:bg-stone-700 border border-amber-200/80 dark:border-stone-700 text-stone-800 dark:text-stone-200 px-3 py-1.5 rounded-full transition active:scale-95 cursor-pointer">
           🧀 Bread, cheese & capsicum
         </button>
-        <button type="button" data-combo="1 can chickpeas, half a lemon, garlic, olive oil, cucumber" class="combo-btn text-xs font-medium bg-butter hover:bg-amber-100 border border-amber-200/80 text-stone-800 px-3 py-1.5 rounded-full transition active:scale-95 cursor-pointer">
+        <button type="button" data-combo="1 can chickpeas, half a lemon, garlic, olive oil, cucumber" class="combo-btn text-xs font-medium bg-butter dark:bg-stone-800 hover:bg-amber-100 dark:hover:bg-stone-700 border border-amber-200/80 dark:border-stone-700 text-stone-800 dark:text-stone-200 px-3 py-1.5 rounded-full transition active:scale-95 cursor-pointer">
           🍋 Chickpeas, lemon & cucumber
         </button>
       </div>
 
       <!-- Filters Grid -->
-      <div class="mt-6 pt-5 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div class="mt-6 pt-5 border-t border-stone-100 dark:border-stone-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         <!-- Nutrition & Diet Goal -->
         <div>
-          <label for="nutrition-filter" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+          <label for="nutrition-filter" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1.5">
             Nutrition & Goal
           </label>
-          <select id="nutrition-filter" class="w-full rounded-xl border border-stone-200 bg-canvas px-3 py-2.5 text-sm font-medium text-espresso focus:border-tomato focus:outline-none focus:ring-2 focus:ring-tomato/15 transition">
+          <select id="nutrition-filter" class="w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-canvas dark:bg-stone-900 px-3 py-2.5 text-sm font-medium text-espresso dark:text-stone-100 focus:border-tomato focus:outline-none focus:ring-2 focus:ring-tomato/15 transition">
             <option value="Balanced / Standard">🥗 Balanced (Any)</option>
             <option value="High Protein (maximize protein from available ingredients)">💪 High Protein</option>
             <option value="Low Carb / Keto-friendly (minimize grains, potatoes, sugar, and bread)">🥑 Low Carb</option>
@@ -184,10 +252,10 @@
 
         <!-- Meal Style / Occasion -->
         <div>
-          <label for="occasion-filter" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+          <label for="occasion-filter" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1.5">
             Meal Style / Occasion
           </label>
-          <select id="occasion-filter" class="w-full rounded-xl border border-stone-200 bg-canvas px-3 py-2.5 text-sm font-medium text-espresso focus:border-tomato focus:outline-none focus:ring-2 focus:ring-tomato/15 transition">
+          <select id="occasion-filter" class="w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-canvas dark:bg-stone-900 px-3 py-2.5 text-sm font-medium text-espresso dark:text-stone-100 focus:border-tomato focus:outline-none focus:ring-2 focus:ring-tomato/15 transition">
             <option value="Everyday home meal">🍽️ Everyday Home Meal</option>
             <option value="Adult Office Tiffin / Lunchbox (non-messy, holds up well at room temperature or reheated, easy to pack)">💼 Adult Office Tiffin</option>
             <option value="Kid-Friendly Meal (mild spice levels, fun textures, bite-sized, picky-eater friendly)">🧸 Kid-Friendly Meal</option>
@@ -198,10 +266,10 @@
 
         <!-- Flavor / Spice Vibe -->
         <div>
-          <label for="flavor-filter" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+          <label for="flavor-filter" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1.5">
             Flavor & Spice Vibe
           </label>
-          <select id="flavor-filter" class="w-full rounded-xl border border-stone-200 bg-canvas px-3 py-2.5 text-sm font-medium text-espresso focus:border-tomato focus:outline-none focus:ring-2 focus:ring-tomato/15 transition">
+          <select id="flavor-filter" class="w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-canvas dark:bg-stone-900 px-3 py-2.5 text-sm font-medium text-espresso dark:text-stone-100 focus:border-tomato focus:outline-none focus:ring-2 focus:ring-tomato/15 transition">
             <option value="Balanced everyday seasoning">🌿 Balanced & Savory</option>
             <option value="Mild, comforting, and lightly spiced">🧈 Mild & Comforting</option>
             <option value="Bold, spicy, and punchy">🌶️ Bold & Spicy</option>
@@ -211,10 +279,10 @@
 
         <!-- Max Cooking Time -->
         <div>
-          <label for="time-filter" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+          <label for="time-filter" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1.5">
             Max Cooking Time
           </label>
-          <select id="time-filter" class="w-full rounded-xl border border-stone-200 bg-canvas px-3 py-2.5 text-sm font-medium text-espresso focus:border-tomato focus:outline-none focus:ring-2 focus:ring-tomato/15 transition">
+          <select id="time-filter" class="w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-canvas dark:bg-stone-900 px-3 py-2.5 text-sm font-medium text-espresso dark:text-stone-100 focus:border-tomato focus:outline-none focus:ring-2 focus:ring-tomato/15 transition">
             <option value="any">⏱️ Any Time (Quick & realistic)</option>
             <option value="15 minutes">⚡ Under 15 minutes</option>
             <option value="30 minutes">🕒 Under 30 minutes</option>
@@ -223,10 +291,10 @@
 
         <!-- Kitchen Setup -->
         <div class="sm:col-span-2">
-          <label for="equipment-filter" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+          <label for="equipment-filter" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1.5">
             Kitchen Setup
           </label>
-          <select id="equipment-filter" class="w-full rounded-xl border border-stone-200 bg-canvas px-3 py-2.5 text-sm font-medium text-espresso focus:border-tomato focus:outline-none focus:ring-2 focus:ring-tomato/15 transition">
+          <select id="equipment-filter" class="w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-canvas dark:bg-stone-900 px-3 py-2.5 text-sm font-medium text-espresso dark:text-stone-100 focus:border-tomato focus:outline-none focus:ring-2 focus:ring-tomato/15 transition">
             <option value="standard stovetop/pan">🔥 Standard Stovetop / Pan</option>
             <option value="single induction cooktop and one pan/pot">🔌 Single Induction + One Pan/Pot</option>
             <option value="microwave only">📡 Microwave Only</option>
@@ -236,11 +304,11 @@
       </div>
 
       <!-- Submit Bar -->
-      <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between gap-4">
+      <div class="mt-6 pt-4 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between gap-4">
         <button
           id="clear-btn"
           type="button"
-          class="text-sm font-semibold text-stone-500 hover:text-tomato transition cursor-pointer"
+          class="text-sm font-semibold text-stone-500 dark:text-stone-400 hover:text-tomato dark:hover:text-orange-400 transition cursor-pointer"
         >
           Reset all
         </button>
@@ -250,7 +318,7 @@
           class="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-tomato to-orange-600 hover:from-tomato-dark hover:to-orange-700 active:scale-[0.98] text-white font-bold px-7 py-3.5 text-sm sm:text-base shadow-md shadow-orange-500/20 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span>Whip Up 3 Recipes</span>
-          <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
           </svg>
         </button>
@@ -258,30 +326,30 @@
     </section>
 
     <!-- Error Banner -->
-    <div id="error-box" class="hidden mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm text-red-800 flex items-start gap-2.5">
+    <div id="error-box" class="hidden mt-6 rounded-2xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/50 px-4 py-3.5 text-sm text-red-800 dark:text-red-300 flex items-start gap-2.5">
       <span class="text-base leading-none mt-0.5">⚠️</span>
       <div>
         <p class="font-semibold">Couldn't whip up recipes right now</p>
-        <p id="error-message" class="mt-0.5 text-red-700"></p>
+        <p id="error-message" class="mt-0.5 text-red-700 dark:text-red-400"></p>
       </div>
     </div>
 
     <!-- Loading Skeleton with Rotating Chef Tips -->
     <section id="loading-section" class="hidden mt-8 space-y-4">
-      <div class="bg-butter/90 border border-amber-200/80 rounded-2xl px-4 py-3 flex items-center gap-3 text-sm font-medium text-amber-950">
+      <div class="bg-butter/90 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/40 rounded-2xl px-4 py-3 flex items-center gap-3 text-sm font-medium text-amber-950 dark:text-amber-200">
         <span class="text-xl animate-bounce">👨‍🍳</span>
         <span id="loading-tip">Tasting combinations and balancing your macros...</span>
       </div>
       <div class="grid grid-cols-1 gap-5">
-        <div class="bg-white rounded-3xl border border-stone-200/80 p-6 animate-pulse space-y-3">
-          <div class="h-5 bg-amber-100 rounded-lg w-1/3"></div>
-          <div class="h-3 bg-stone-100 rounded w-2/3"></div>
-          <div class="h-24 bg-stone-100/80 rounded-xl w-full mt-4"></div>
+        <div class="bg-white dark:bg-nightcard rounded-3xl border border-stone-200/80 dark:border-stone-800 p-6 animate-pulse space-y-3">
+          <div class="h-5 bg-amber-100 dark:bg-stone-800 rounded-lg w-1/3"></div>
+          <div class="h-3 bg-stone-100 dark:bg-stone-800/70 rounded w-2/3"></div>
+          <div class="h-24 bg-stone-100/80 dark:bg-stone-800/50 rounded-xl w-full mt-4"></div>
         </div>
-        <div class="bg-white rounded-3xl border border-stone-200/80 p-6 animate-pulse space-y-3">
-          <div class="h-5 bg-orange-100 rounded-lg w-2/5"></div>
-          <div class="h-3 bg-stone-100 rounded w-1/2"></div>
-          <div class="h-24 bg-stone-100/80 rounded-xl w-full mt-4"></div>
+        <div class="bg-white dark:bg-nightcard rounded-3xl border border-stone-200/80 dark:border-stone-800 p-6 animate-pulse space-y-3">
+          <div class="h-5 bg-orange-100 dark:bg-stone-800 rounded-lg w-2/5"></div>
+          <div class="h-3 bg-stone-100 dark:bg-stone-800/70 rounded w-1/2"></div>
+          <div class="h-24 bg-stone-100/80 dark:bg-stone-800/50 rounded-xl w-full mt-4"></div>
         </div>
       </div>
     </section>
@@ -290,23 +358,83 @@
     <section id="results-section" class="hidden mt-9">
       <div class="flex flex-wrap items-baseline justify-between gap-2 mb-5">
         <div>
-          <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-espresso">
+          <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-espresso dark:text-stone-100">
             Fresh from your pantry
           </h2>
-          <p class="text-xs text-stone-500 mt-0.5">Tap any cooking step to mark it done as you cook</p>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Tap any cooking step to mark it done as you cook</p>
         </div>
-        <span id="results-subtitle" class="text-xs font-semibold px-3 py-1 rounded-full bg-saffron-light text-saffron-dark"></span>
+        <span id="results-subtitle" class="text-xs font-semibold px-3 py-1 rounded-full bg-saffron-light dark:bg-amber-950/70 text-saffron-dark dark:text-amber-300"></span>
       </div>
       <div id="recipes-container" class="space-y-6"></div>
     </section>
 
+    <!-- About Section -->
+    <section id="about" class="mt-14 pt-10 border-t border-amber-200/70 dark:border-stone-800">
+      <div class="bg-white/80 dark:bg-nightcard/90 rounded-3xl border border-amber-200/70 dark:border-stone-800 p-6 sm:p-8">
+        <div class="max-w-2xl">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-tomato dark:text-orange-400 mb-1">
+            About Fridge Helper
+          </span>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-espresso dark:text-stone-100">
+            Why waste groceries when dinner is already in your kitchen?
+          </h2>
+          <p class="text-sm text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
+            Most recipe websites send you to the store for five ingredients you don’t own. Fridge Helper flips the script—building practical, everyday meals strictly around what is already sitting on your shelf, adapted to your fitness goals, lunchbox routine, and kitchen equipment.
+          </p>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-butter/60 dark:bg-stone-900/70 border border-amber-200/60 dark:border-stone-800 p-4">
+            <div class="text-xl mb-1.5">🥕</div>
+            <h3 class="font-serif text-base font-bold text-espresso dark:text-stone-100">Strict Pantry Rules</h3>
+            <p class="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+              Only uses your listed ingredients plus basic salt, oil, and water. Any extra flavor boosters are separated into optional badges.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-butter/60 dark:bg-stone-900/70 border border-amber-200/60 dark:border-stone-800 p-4">
+            <div class="text-xl mb-1.5">🥗</div>
+            <h3 class="font-serif text-base font-bold text-espresso dark:text-stone-100">Real-Life Meal Modes</h3>
+            <p class="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+              Switch between High Protein, Low Carb, Low-Calorie High-Volume meals, Kid-Friendly dishes, or non-messy Office Tiffin ideas.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-butter/60 dark:bg-stone-900/70 border border-amber-200/60 dark:border-stone-800 p-4">
+            <div class="text-xl mb-1.5">⚡</div>
+            <h3 class="font-serif text-base font-bold text-espresso dark:text-stone-100">Fast & Private Edge AI</h3>
+            <p class="text-xs text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">
+              Powered by Google Gemini on Cloudflare’s global edge network with zero accounts, no tracking cookies, and instant WhatsApp sharing.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <footer class="border-t border-amber-200/60 py-6 text-center text-xs text-stone-400">
+  <footer class="border-t border-amber-200/60 dark:border-stone-800 py-6 text-center text-xs text-stone-400 dark:text-stone-500">
     Fridge Helper • Strictly uses your listed ingredients + salt, oil & water • Nutrition values are approximate estimates
   </footer>
 
   <script>
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeLabel = document.getElementById('theme-label');
+
+    function syncThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      themeIcon.textContent = isDark ? '☀️' : '🌙';
+      themeLabel.textContent = isDark ? 'Light' : 'Dark';
+    }
+    syncThemeUI();
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('fridge-helper-theme', isDark ? 'dark' : 'light');
+      syncThemeUI();
+    });
+
     const ingredientsInput = document.getElementById('ingredients-input');
     const nutritionFilter = document.getElementById('nutrition-filter');
     const occasionFilter = document.getElementById('occasion-filter');
@@ -523,26 +651,26 @@ Suggest 3 realistic recipes I can cook right now.`;
 
       recipes.forEach((recipe, index) => {
         const card = document.createElement('article');
-        card.className = 'recipe-card animate-card bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden';
+        card.className = 'recipe-card animate-card bg-white dark:bg-nightcard rounded-3xl border border-stone-200/90 dark:border-stone-800 shadow-sm overflow-hidden';
         card.style.animationDelay = `${index * 110}ms`;
 
         const usedHtml = (recipe.ingredients_used || [])
-          .map(item => `<li class="flex items-start gap-2 text-sm text-stone-700"><span class="text-basil font-bold">✓</span><span>${escapeHtml(item)}</span></li>`)
+          .map(item => `<li class="flex items-start gap-2 text-sm text-stone-700 dark:text-stone-300"><span class="text-basil dark:text-emerald-400 font-bold">✓</span><span>${escapeHtml(item)}</span></li>`)
           .join('');
 
         const extrasHtml = (recipe.optional_extras && recipe.optional_extras.length > 0)
-          ? `<div class="mt-4 pt-3 border-t border-dashed border-amber-200/80">
-               <p class="text-[11px] font-bold uppercase tracking-wider text-saffron-dark mb-1.5">Optional Extras (If You Have Them)</p>
+          ? `<div class="mt-4 pt-3 border-t border-dashed border-amber-200/80 dark:border-stone-700">
+               <p class="text-[11px] font-bold uppercase tracking-wider text-saffron-dark dark:text-amber-400 mb-1.5">Optional Extras (If You Have Them)</p>
                <div class="flex flex-wrap gap-1.5">
-                 ${recipe.optional_extras.map(ex => `<span class="text-xs font-medium bg-saffron-light/70 text-amber-950 border border-amber-200/80 px-2.5 py-0.5 rounded-full">+ ${escapeHtml(ex)}</span>`).join('')}
+                 ${recipe.optional_extras.map(ex => `<span class="text-xs font-medium bg-saffron-light/70 dark:bg-amber-950/60 text-amber-950 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/50 px-2.5 py-0.5 rounded-full">+ ${escapeHtml(ex)}</span>`).join('')}
                </div>
              </div>`
           : '';
 
         const stepsHtml = (recipe.steps || [])
           .map((step, i) => `
-            <li class="step-item flex items-start gap-3 text-sm sm:text-[15px] text-stone-700 leading-relaxed cursor-pointer select-none group rounded-lg p-1 -ml-1 hover:bg-butter/60 transition">
-              <span class="step-badge flex-shrink-0 w-6 h-6 rounded-full bg-tomato-light text-tomato font-bold text-xs flex items-center justify-center mt-0.5 transition-colors">${i + 1}</span>
+            <li class="step-item flex items-start gap-3 text-sm sm:text-[15px] text-stone-700 dark:text-stone-300 leading-relaxed cursor-pointer select-none rounded-lg p-1 -ml-1 hover:bg-butter/60 dark:hover:bg-stone-800/60 transition">
+              <span class="step-badge flex-shrink-0 w-6 h-6 rounded-full bg-tomato-light dark:bg-orange-950/70 text-tomato dark:text-orange-400 font-bold text-xs flex items-center justify-center mt-0.5 transition-colors">${i + 1}</span>
               <span class="step-text transition-colors">${escapeHtml(step)}</span>
             </li>`)
           .join('');
@@ -552,21 +680,21 @@ Suggest 3 realistic recipes I can cook right now.`;
           <div class="p-5 sm:p-7">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div class="flex items-center gap-2 text-xs font-bold text-tomato uppercase tracking-wider mb-1">
+                <div class="flex items-center gap-2 text-xs font-bold text-tomato dark:text-orange-400 uppercase tracking-wider mb-1">
                   <span>Recipe ${index + 1}</span>
                   <span>•</span>
                   <span>⏱ ${escapeHtml(recipe.cook_time)}</span>
                   <span>•</span>
                   <span>${escapeHtml(recipe.difficulty)}</span>
                 </div>
-                <h3 class="font-serif text-xl sm:text-2xl font-extrabold text-espresso">${escapeHtml(recipe.title)}</h3>
-                <p class="text-sm text-stone-500 mt-1">${escapeHtml(recipe.tagline)}</p>
+                <h3 class="font-serif text-xl sm:text-2xl font-extrabold text-espresso dark:text-stone-100">${escapeHtml(recipe.title)}</h3>
+                <p class="text-sm text-stone-500 dark:text-stone-400 mt-1">${escapeHtml(recipe.tagline)}</p>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" class="whatsapp-btn text-xs font-semibold text-basil hover:bg-emerald-100 bg-basil-light border border-emerald-200/70 px-3 py-1.5 rounded-xl transition active:scale-95 cursor-pointer">
+                <button type="button" class="whatsapp-btn text-xs font-semibold text-basil dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 bg-basil-light dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/50 px-3 py-1.5 rounded-xl transition active:scale-95 cursor-pointer">
                   WhatsApp
                 </button>
-                <button type="button" class="copy-recipe-btn text-xs font-semibold text-stone-700 hover:text-espresso bg-butter hover:bg-amber-100 border border-amber-200/80 px-3 py-1.5 rounded-xl transition active:scale-95 cursor-pointer">
+                <button type="button" class="copy-recipe-btn text-xs font-semibold text-stone-700 dark:text-stone-200 hover:text-espresso bg-butter dark:bg-stone-800 hover:bg-amber-100 dark:hover:bg-stone-700 border border-amber-200/80 dark:border-stone-700 px-3 py-1.5 rounded-xl transition active:scale-95 cursor-pointer">
                   Copy
                 </button>
               </div>
@@ -574,36 +702,35 @@ Suggest 3 realistic recipes I can cook right now.`;
 
             <!-- Estimated Nutrition & Satiety Strip -->
             <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
-              <span class="inline-flex items-center gap-1 font-semibold px-2.5 py-1 rounded-lg bg-basil-light text-basil">
+              <span class="inline-flex items-center gap-1 font-semibold px-2.5 py-1 rounded-lg bg-basil-light dark:bg-emerald-950/60 text-basil dark:text-emerald-300">
                 🔥 ~${escapeHtml(recipe.calories)}
               </span>
-              <span class="inline-flex items-center gap-1 font-semibold px-2.5 py-1 rounded-lg bg-butter text-espresso border border-amber-200/60">
+              <span class="inline-flex items-center gap-1 font-semibold px-2.5 py-1 rounded-lg bg-butter dark:bg-stone-800 text-espresso dark:text-stone-200 border border-amber-200/60 dark:border-stone-700">
                 💪 Protein: ~${escapeHtml(recipe.protein_grams)}
               </span>
-              <span class="inline-flex items-center gap-1 font-semibold px-2.5 py-1 rounded-lg bg-butter text-espresso border border-amber-200/60">
+              <span class="inline-flex items-center gap-1 font-semibold px-2.5 py-1 rounded-lg bg-butter dark:bg-stone-800 text-espresso dark:text-stone-200 border border-amber-200/60 dark:border-stone-700">
                 🌾 Carbs: ~${escapeHtml(recipe.carbs_grams)}
               </span>
-              <span class="inline-flex items-center gap-1 font-semibold px-2.5 py-1 rounded-lg bg-tomato-light text-tomato-dark">
+              <span class="inline-flex items-center gap-1 font-semibold px-2.5 py-1 rounded-lg bg-tomato-light dark:bg-orange-950/60 text-tomato-dark dark:text-orange-300">
                 ✨ ${escapeHtml(recipe.satiety_note)}
               </span>
             </div>
 
             <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-6">
-              <div class="md:col-span-5 bg-butter/50 rounded-2xl p-4 border border-amber-200/60">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-2.5">What You'll Use</p>
+              <div class="md:col-span-5 bg-butter/50 dark:bg-stone-900/70 rounded-2xl p-4 border border-amber-200/60 dark:border-stone-800">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2.5">What You'll Use</p>
                 <ul class="space-y-1.5">${usedHtml}</ul>
                 ${extrasHtml}
               </div>
 
               <div class="md:col-span-7">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-2.5">Step-by-Step (Tap to check off)</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2.5">Step-by-Step (Tap to check off)</p>
                 <ol class="space-y-2.5">${stepsHtml}</ol>
               </div>
             </div>
           </div>
         `;
 
-        // Interactive step toggle
         card.querySelectorAll('.step-item').forEach(item => {
           item.addEventListener('click', () => {
             item.classList.toggle('done');
