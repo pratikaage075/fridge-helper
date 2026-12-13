@@ -1,4 +1,3 @@
-```markdown
 # 🍳 Fridge Helper — What Can I Cook With This?
 
 A lightweight web application that turns whatever random ingredients are sitting in your fridge or pantry into 2–3 practical, step-by-step recipes—powered by **Google Gemini** (`gemini-3.5-flash-lite`) and hosted on **Cloudflare Workers** with a secure server-side API proxy.
